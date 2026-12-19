@@ -120,16 +120,53 @@ def run_monthly() -> None:
 
 # ---------------------------------------------------------------- weekly (data/clean, laptop only)
 
-def run_weekly() -> None:
-    weekly = CLEAN / "ewars_weekly.csv"
+def diff_lag_table(
+    x: list[float], y: list[float], max_lag: int
+) -> list[tuple[int, float | None, int]]:
+    """Lag table on week-to-week changes. Differencing removes slow shared trends, which make
+    two unrelated series correlate strongly at some lag (spurious correlation of trends)."""
+    dx = [b - a for a, b in zip(x, x[1:], strict=False)]
+    dy = [b - a for a, b in zip(y, y[1:], strict=False)]
+    out = []
+    for k in range(max_lag + 1):
+        a, b = dx[:len(dx) - k], dy[k:]
+        out.append((k, pearson(a, b), len(a)))
+    return out
+
+
+def best_lag_r(x: list[float], y: list[float], max_lag: int) -> float:
+    rs = [pearson(x[:len(x) - k], y[k:]) for k in range(max_lag + 1)]
+    return max((r for r in rs if r is not None), default=-1.0)
+
+
+def shift_test(x: list[float], y: list[float], max_lag: int) -> tuple[float, int, int]:
+    """Circular-shift test. Rotate y by s weeks (keeps y's own shape and autocorrelation, breaks
+    its timing against x) and count how often the best-lag r over k = 0..max_lag is at least the
+    observed one. Returns (observed best r, hits, valid shifts); hits / valid is an approximate
+    p-value.
+
+    Only s in [max_lag + 1, n - 1 - max_lag] are valid: any other rotation, combined with some k in
+    the search window, re-creates the original alignment (s + k = true lag, or true lag + n) and is
+    not a null. With n = 45 weeks and max_lag = 20 that leaves 4 shifts: too few to test anything,
+    which is itself the finding (one season cannot test a 3-month lag)."""
+    obs = best_lag_r(x, y, max_lag)
+    n = len(y)
+    valid = range(max_lag + 1, n - max_lag)
+    hits = sum(best_lag_r(x, y[s:] + y[:s], max_lag) >= obs for s in valid)
+    return obs, hits, len(valid)
+
+
+def load_weekly_strip(weekly: Path | None = None) -> tuple[int, dict, dict, dict, list]:
+    """Strip totals per (year, week, disease): sum cases, consultations once per governorate-week.
+    Returns (row count, cases[(wk, disease)], cons[wk], gov_cons[wk][gov], sorted weeks)."""
+    weekly = weekly or CLEAN / "ewars_weekly.csv"
     if not weekly.exists():
         sys.exit(f"Missing {weekly}. Weekly mode needs the raw EWARS export cleaned on the laptop "
                  "(python3 -I gaza_map/clean_ewars.py). Use monthly mode here.")
     sys.path.insert(0, str(ROOT))
-    from gaza_map.trends import drop_untracked, load_weekly, low_site_weeks  # noqa: E402
+    from gaza_map.trends import drop_untracked, load_weekly  # noqa: E402
 
     rows, _ = drop_untracked(load_weekly(weekly))
-    # strip totals per (year, week, disease): sum cases, consultations once per governorate-week
     cases: dict = defaultdict(int)
     cons: dict = defaultdict(int)
     seen: set = set()
@@ -141,13 +178,18 @@ def run_weekly() -> None:
             seen.add((r["governorate"], wk))
             cons[wk] += r["consultations"]
             gov_cons[wk][r["governorate"]] += r["consultations"]
-    weeks = sorted(cons)
+    return len(rows), cases, cons, gov_cons, sorted(cons)
+
+
+def run_weekly() -> None:
+    n_rows, cases, cons, gov_cons, weeks = load_weekly_strip()
+    from gaza_map.trends import low_site_weeks  # noqa: E402
     low = low_site_weeks()
 
     def rate_series(dis: str) -> dict:
         return {wk: cases[(wk, dis)] * 1000 / cons[wk] for wk in weeks if (wk, dis) in cases and cons[wk] > 0}
 
-    print(f"WEEKLY mode, {len(rows):,} rows, weeks {weeks[0]} .. {weeks[-1]}\n")
+    print(f"WEEKLY mode, {n_rows:,} rows, weeks {weeks[0]} .. {weeks[-1]}\n")
 
     print("P1 seasons: 2025 vs 2026 weekly shape (same epi weeks)")
     for dis in ("ari", "awd"):
@@ -165,6 +207,23 @@ def run_weekly() -> None:
             print(f"  k = {k:2d} weeks: r = {fmt(r)}  n = {n}")
     best = max((x for x in t if x[1] is not None), key=lambda x: x[1])
     print(f"  best: k = {best[0]} weeks, r = {fmt(best[1])}, n = {best[2]}  (monthly said ~3 months = ~13 weeks)")
+
+    print("\nP2 robustness (the paper needs these, not just the r above)")
+    both = [wk for wk in keys if wk in sc and wk in im]
+    if len(both) != len(keys):
+        print(f"  note: {len(keys) - len(both)} week(s) missing; "
+              "differences assume consecutive weeks")
+    x, y = [sc[w] for w in both], [im[w] for w in both]
+    print("  first differences (week-to-week change):")
+    for k, r, n in diff_lag_table(x, y, 20):  # every k: no picking the nice ones
+        print(f"    k = {k:2d} weeks: r = {fmt(r)}  n = {n}")
+    obs, hits, shifts = shift_test(x, y, 20)
+    print(f"  circular-shift test on levels, k = 0..20: observed best r = {fmt(obs)}; "
+          f"{hits} of {shifts} valid shifts reach it")
+    if shifts < 19:
+        print(f"  -> only {shifts} valid shifts: the smallest possible p is 1/{shifts + 1}. "
+              "One season of data cannot test this lag; "
+              "treat it as a prediction for the next scabies season.")
 
     print("\nP3 share of consultations by governorate, weeks 27-52 of 2025 (%)")
     for wk in [w for w in weeks if w[0] == 2025 and w[1] >= 27]:

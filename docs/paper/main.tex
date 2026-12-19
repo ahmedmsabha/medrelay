@@ -1,0 +1,115 @@
+% Paper skeleton. Ahmed writes every paragraph; each % TODO says what the paragraph must do.
+% Numbers and guidance: docs/paper/outline.md. Figures: python3 -I scripts/paper/figures.py
+% Build: cd docs/paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\graphicspath{{figures/}}
+
+% Visible reminders while drafting; delete before submitting.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Healthcare Trends in a Crisis-Hit Area:\\A Data-Driven Study of the Gaza Strip, 2024--2026}
+\author{Ahmed M. M. Abu Sabha\\
+  \small Islamic University of Gaza \todo{confirm affiliation line and add mentor if co-author}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{Write last. Four or five sentences: the problem; the data (EWARS, 17 syndromes, 5
+governorates, Jan 2024 -- Nov 2026); the methods (pooled rates, coverage check, lagged correlation
+with detrending); one number each for the main results; one honest sentence on limits.}
+\end{abstract}
+
+\section{Introduction}
+% TODO P1: why surveillance matters in Gaza now (crowding, water and sanitation, displacement).
+% TODO P2: why the public dashboard's rates cannot be read at face value (sites changed ~6x).
+% TODO P3: what this paper adds: patterns, plus the checks that show which ones survive.
+\todo{Three short paragraphs.}
+
+\section{Data}
+% TODO: source (EWARS dashboard \cite{ewars}), unit (suspected cases per 1,000 consultations:
+% a proxy, not incidence), period, coverage (median weekly sites 32.5 in 2024 vs 201 in 2026;
+% 14 weeks < 20 sites, all in 2024), cleaning summary, external support data \cite{ocha2026apr}.
+\todo{Write.}
+
+\section{Methods}
+% TODO, one short paragraph each: pooled rates; coverage check (P4); consultation share (P3);
+% seasonal repeat (P1); lag analysis on levels and on week-to-week changes (P2), and why
+% trending series correlate spuriously \cite{yule1926}. Explain the shift-test limit.
+\todo{Write.}
+
+\section{Results}
+
+\subsection{Reporting coverage biases early rates}
+% TODO: weekly 2024, r(sites, ARI) = -0.54, r(sites, AWD) = -0.63, n = 51 weeks.
+\todo{Write.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig1_sites_vs_rate_2024}
+  \caption{\todo{Caption: reporting sites (bars) and ARI rate (line) per week, 2024.}}
+  \label{fig:sites}
+\end{figure}
+
+\subsection{Care-seeking followed displacement}
+% TODO: Gaza governorate share 35--39\% (weeks 27--35 of 2025) to 2\% (weeks 40--41) and back to
+% 26--27\% (weeks 50--52). "Coincides with"; no cause without a dated source.
+\todo{Write.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig3_consultation_share}
+  \caption{\todo{Caption: share of all consultations by governorate, week 27 of 2025 to week 8 of
+  2026.}}
+  \label{fig:share}
+\end{figure}
+
+\subsection{Impetigo follows scabies and lice by two to three months}
+% TODO: levels best k = 12 weeks, r = 0.95, n = 33; changes r = 0.23--0.50 at k = 7--14 (max 0.50
+% at k = 11), ~0 at k = 0; monthly and per-governorate agree except Rafah (r = 0.10). Clinical
+% plausibility \cite{whoscabies}. Shift test cannot be informative with one season. End with the
+% prediction for the next scabies season.
+\todo{Write.}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_scabies_impetigo_lag}
+  \caption{\todo{Caption: (a) weekly rates, 2026; (b) Pearson r against lag on levels and on
+  week-to-week changes. Say what the gap between the two curves means.}}
+  \label{fig:lag}
+\end{figure*}
+
+\subsection{Seasonal patterns repeat, partly}
+% TODO: weekly 2025 vs 2026 shape, ARI r = 0.79, AWD r = 0.50 (n = 45). AWD 2025 maximum in
+% Nov 2025, cause unknown. "Repeated in 2025 and 2026", never "a cycle".
+\todo{Write.}
+
+\section{Limitations}
+% TODO, one line each: proxy not incidence; changing coverage; only reporting facilities; two
+% comparable years; lag is correlation, modest after detrending, untestable with one season;
+% no individual data; governorate level hides camps; suspected, not confirmed cases.
+\todo{Write.}
+
+\section{Conclusion}
+\todo{Two or three sentences: what survives, what does not, what surveillance teams should do.}
+
+\section*{Data and code availability}
+\todo{Repository URL and map site (https://ahmedmsabha.github.io/medrelay/). Raw EWARS exports are
+not redistributed; say how to obtain them.}
+
+\section*{Use of AI tools}
+\todo{State plainly what AI assistance was used for (e.g.\ analysis code, figures, language
+review) and that the writing and conclusions are the author's.}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

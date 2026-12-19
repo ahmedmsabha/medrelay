@@ -2,7 +2,25 @@ import csv
 from datetime import date, timedelta
 
 from gaza_map import patterns
-from gaza_map.patterns import lag_table, pearson
+from gaza_map.patterns import diff_lag_table, lag_table, pearson, shift_test
+
+
+def test_differencing_removes_a_shared_trend():
+    # two unrelated zig-zags on top of the same rising trend: levels correlate, changes do not
+    x = [i + (1 if i % 2 else -1) for i in range(20)]
+    y = [i + (1 if i % 3 == 0 else 0) for i in range(20)]
+    assert pearson(x, y) > 0.9
+    r0 = diff_lag_table(x, y, 0)[0][1]
+    assert abs(r0) < 0.3
+
+
+def test_shift_test_uses_only_shifts_that_cannot_recreate_the_alignment():
+    x = [0, 1, 5, 2, 0, 0, 3, 0, 4, 1, 0, 2, 6, 0, 1, 3, 0, 2, 5, 1]
+    y = x[-2:] + x[:-2]  # x delayed by 2, circularly
+    obs, hits, shifts = shift_test(x, y, 4)
+    assert shifts == len(y) - 2 * 4 - 1  # s = 5 .. 15
+    # with every shift allowed, s = 18 + k = 4 wraps back to the true lag and fakes a "hit"
+    assert round(obs, 6) == 1.0 and hits == 0
 
 
 def test_pearson_basic_and_degenerate():

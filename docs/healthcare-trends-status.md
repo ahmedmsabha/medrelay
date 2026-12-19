@@ -30,10 +30,10 @@
 | LinkedIn article | **Published 2026-12-06** | https://www.linkedin.com/pulse/three-patterns-gazas-health-surveillance-data-ahmed-m-m-abu-sabha-fd3se · text `docs/article/article.md` |
 | Article charts + cover | Done | `docs/article/*.png`, script `scripts/article/charts.js` |
 | LinkedIn share post (mentor + Wasla Connect tagged) | Posted (confirm) | — |
-| Patterns on **weekly** data | **Not done.** Needs the raw data on Ahmed's laptop | `python3 -I gaza_map/patterns.py --weekly` |
+| Patterns on **weekly** data | **Done 2026-12-19** (see §4a) | `python3 -I gaza_map/patterns.py --weekly` |
 | Video (60–90 s, scabies → impetigo) | **Not done** | — |
-| Paper outline | **Not done** | — |
-| Paper draft (4 pages) | **Not done** | — |
+| Paper outline | **Done 2026-12-19** | `docs/paper/outline.md` |
+| Paper draft (4 pages) | **Started**: LaTeX skeleton + figures; Ahmed writes the text | `docs/paper/` |
 | Rename site / README | Not done | `gaza_map/site/index.html`, READMEs |
 
 **Dates.** Ahmed first promised: video 10 Dec, outline 14 Dec, draft 24 Dec. These were missed. On
@@ -50,9 +50,28 @@ All rates are suspected cases per 1,000 consultations at reporting facilities: a
 | P2 | **Impetigo follows scabies/lice by ~3 months** (strongest) | Strip, 2026: r(scabies t, impetigo t+3 months) = 0.96, n = 8; same month r = −0.25. Scabies peak May–Jun 2026 (~44), impetigo peak Aug 2026 (24.3). Per governorate, best lag 2–3 months: Gaza 0.94, North Gaza 0.93, Deir al-Balah 0.92, Khan Yunis 0.94; **Rafah 0.10** | 7–8 monthly points; correlation, not cause. Rafah impetigo stays 60–87 whatever scabies does (only ~10k consultations/month: a few facilities drive it). Fits WHO: scabies → secondary bacterial skin infection (cite the WHO scabies fact sheet) |
 | P1 | ARI rises in winter, AWD in summer | ARI Jan 2026 = 176.7 vs ~93 in Jul; 2025 vs 2026 monthly shape r = 0.87. AWD Jul 2025 = 63.9, Jun 2026 = 49.6, ~30 in Feb–Mar; shape r = 0.60 | Only two comparable years: say "repeated in 2025 and 2026", never "cycle". **AWD's 2025 maximum is Nov 2025 (72.0), cause unknown** |
 | P3 | Consultations track displacement | Gaza governorate share of all consultations: 37% (Jul 2025) → 5% (Oct) → 26% (Dec). Deir al-Balah + Khan Yunis: 60% → 94% | Do **not** name a cause without a dated source (e.g. an OCHA report for Aug–Oct 2025) |
-| P4 | Reporting bias, measured | 2024: monthly mean sites vs rate r = −0.65 (ARI), −0.73 (AWD), n = 12 | Monthly means; weekly check pending |
+| P4 | Reporting bias, measured | 2024: monthly mean sites vs rate r = −0.65 (ARI), −0.73 (AWD), n = 12 | Weekly: −0.54 / −0.63, n = 51 (§4a) |
 | — | Acute jaundice syndrome rose together in all governorates Nov–Dec 2025 (strip 0.3 → 2.0) | — | Not yet in the article |
 | — | Rafah ARI 1–6 per 1,000 Apr–Sep 2025, then 162 in Oct: facility mix changed, not disease | — | Example of case-mix artefact |
+
+## 4a. Weekly results (2026-12-19, data to epi week 45 of 2026)
+
+Run on the laptop with `python3 -I gaza_map/patterns.py --weekly`. All four patterns hold in direction;
+the weekly numbers are a little weaker, and **P2 is much weaker once trends are removed**.
+
+| # | Weekly result |
+|---|---|
+| P1 | 2025 vs 2026 shape: ARI r = 0.79, AWD r = 0.50 (n = 45 weeks) |
+| P2 levels | best k = 12 weeks, r = 0.95, n = 33; k = 0: r = −0.26 |
+| P2 changes | first differences: r = 0.23–0.50 at k = 7–14 weeks (max 0.50 at k = 11), r = 0.03 at k = 0, noisy beyond 14 (n = 30–44) |
+| P2 shift test | Not informative: with 45 weeks and k up to 20 only 4 rotations cannot recreate the alignment. A naive version that used all 44 rotations gave "p ≈ 0.11"; that was wrong (rotations near the true alignment wrap back to it) |
+| P3 | Gaza governorate share 35–39% (weeks 27–35 of 2025) → 9% (wk 38) → 2% (wk 40–41) → 26–27% (wk 50–52) |
+| P4 | 2024 sites vs rate: ARI r = −0.54, AWD r = −0.63 (n = 51 weeks) |
+
+**What this means for P2:** the 2–3 month delay is consistent (levels, changes, monthly, four of five
+governorates), but one season of data cannot test it statistically. Write it as a pattern plus a
+**prediction**: if real, impetigo should peak about 12 weeks after the next scabies peak (2027). Never
+present r = 0.95/0.96 alone as evidence.
 
 ## 5. Outside sources checked (2026-12-08)
 
@@ -75,14 +94,14 @@ All rates are suspected cases per 1,000 consultations at reporting facilities: a
 
 1. **Video (60–90 s):** screen recording of `docs/article/chart2-scabies-impetigo.png` and the site's impetigo
    view (`?lang=en&tab=disease&disease=impetigo&year=2026`), Ahmed's voice. Claude can draft a script to read.
-2. **Weekly check (laptop):** `python3 -I gaza_map/clean_ewars.py`, `python3 -W ignore -m gaza_map.clean_overview`,
-   then `python3 -I gaza_map/patterns.py --weekly`. Paste the output into a chat. If the weekly best lag is
+2. ~~**Weekly check (laptop)**~~ done 2026-12-19, §4a. To rerun: `python3 -I gaza_map/clean_ewars.py`,
+   `python3 -W ignore -m gaza_map.clean_overview`, then `python3 -I gaza_map/patterns.py --weekly`. If the weekly best lag is
    ~9–14 weeks and r stays high, P2 holds.
-3. **Paper outline (4 pages):** Introduction (surveillance in crisis, why rates mislead) · Data (EWARS,
+3. ~~**Paper outline**~~ done: `docs/paper/outline.md`. Original plan: Introduction (surveillance in crisis, why rates mislead) · Data (EWARS,
    coverage, reporting sites) · Methods (pooled rates, late-added diseases, low-site weeks, lag correlation) ·
    Results (P2, P1, P3, P4 with one figure each) · Limitations · Conclusion. Cite the OCHA/SMC data as
    external support for P2.
-4. **Draft**, then arXiv (first submission: may need an endorsement; likely category cs.CY or stat.AP).
+4. **Draft** (next): Ahmed writes the sections in `docs/paper/main.tex` following the outline, then arXiv (first submission: may need an endorsement; likely category cs.CY or stat.AP).
 5. Rename the site and READMEs to the new title.
 
 ## 8. Files
