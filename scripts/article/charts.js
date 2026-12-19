@@ -1,3 +1,4 @@
+// Redraw the article charts: node scripts/article/charts.js gaza_map/site/data/data.json docs/article
 const { chromium } = require('playwright'); const fs=require('fs');
 const d=JSON.parse(fs.readFileSync(process.argv[2])); const M=d.months;
 const ser=(dis,l)=>Object.fromEntries(d.monthly[dis][l].map(x=>[M[x[0]],x[3]]));

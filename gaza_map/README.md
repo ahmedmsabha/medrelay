@@ -44,6 +44,13 @@ injuries; many weeks never reported (missing is not zero); some diseases were ad
 allergy/asthma or sub-governorate data in these sources; HeRAMS is not final and has no Rafah page.
 The "by medicine class" tab has 22 rows from `reference/medicine_classes.csv`, each linked to a WHO or CDC treatment page (general guidance, not Gaza-specific). It never shows drug names or doses; diseases with no source (mumps, bloody diarrhoea, AFP) have no row. It also shows dated stock-out figures (`supply_signals.csv`, sources conflict, never merged) and the HeRAMS NCD service table.
 
+## Patterns beyond basic rates
+
+`python3 -I gaza_map/patterns.py` reproduces the numbers in the published article (seasons, the
+scabies → impetigo lag, consultation shares, reporting bias) from `site/data/data.json`; add `--weekly`
+on a machine that has the cleaned raw data. Status, findings and next steps:
+[`docs/healthcare-trends-status.md`](../docs/healthcare-trends-status.md).
+
 ## Pipeline
 
 ```

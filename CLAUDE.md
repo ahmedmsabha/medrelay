@@ -5,6 +5,11 @@
 > This file is the single source of truth for scope, phases, safety, and conventions.
 > Ahmed will go through the phases as far as time allows. Every phase must leave the
 > project in a working, demo-able state. Stopping after any phase is a valid outcome.
+>
+> **Active side project (Dec 2026): the Gaza health trends map, article, video and 4-page paper.**
+> For anything about `gaza_map/`, the LinkedIn article, the mentor's requests, the video or the
+> paper, read `docs/healthcare-trends-status.md` first: it holds the status, findings, verified
+> sources, promised dates and next steps. Update it at the end of every working chat.
 
 ---
 
@@ -443,9 +448,9 @@ the write-up states the limits plainly.
 - [ ] Phase 6 — Image-based decision support
 - [ ] Phase 7 — Hardening and write-up
 
-Current phase: Phase 0
-Last decision: (fill in)
-Next concrete task: (fill in)
+Current phase: Phase 0 (MedRelay core paused; active work is the Gaza health trends side project)
+Last decision: 2026-12-19, deeper patterns published as a LinkedIn article; paper and video still to do
+Next concrete task: see `docs/healthcare-trends-status.md`, section 7
 
 ## 12. Open questions for the mentor
 
