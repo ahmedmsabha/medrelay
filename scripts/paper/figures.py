@@ -72,7 +72,8 @@ def main() -> None:
     a.plot(wk, y, color=BLUE, lw=1.2, label="Impetigo")
     a.set_xlabel("Epidemiological week, 2026")
     a.set_ylabel("Per 1,000 consultations")
-    a.legend(frameon=False, loc="upper left")
+    a.set_ylim(5, 58)  # head room so the legend does not cover the scabies peak
+    a.legend(frameon=False, loc="upper right", ncol=2)
     a.set_title("(a) Weekly rates, Gaza Strip", fontsize=8, loc="left")
     levels = P.lag_table(dict(zip(w26, x, strict=True)), dict(zip(w26, y, strict=True)), w26, 20)
     diffs = P.diff_lag_table(x, y, 20)

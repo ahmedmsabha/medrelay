@@ -33,7 +33,7 @@
 | Patterns on **weekly** data | **Done 2026-12-19** (see §4a) | `python3 -I gaza_map/patterns.py --weekly` |
 | Video (60–90 s, scabies → impetigo) | **Not done** | — |
 | Paper outline | **Done 2026-12-19** | `docs/paper/outline.md` |
-| Paper draft (4 pages) | **Started**: LaTeX skeleton + figures; Ahmed writes the text | `docs/paper/` |
+| Paper draft (4 pages) | **Draft v1 done 2026-12-19**, drafted by Claude at Ahmed's request; Ahmed to review and rewrite in his own words, then fill the TODOs (affiliation, co-author, reference URLs, AI-use statement) | `docs/paper/main.tex`, `docs/paper/draft-v1.pdf` |
 | Rename site / README | Not done | `gaza_map/site/index.html`, READMEs |
 
 **Dates.** Ahmed first promised: video 10 Dec, outline 14 Dec, draft 24 Dec. These were missed. On
@@ -101,7 +101,7 @@ present r = 0.95/0.96 alone as evidence.
    coverage, reporting sites) · Methods (pooled rates, late-added diseases, low-site weeks, lag correlation) ·
    Results (P2, P1, P3, P4 with one figure each) · Limitations · Conclusion. Cite the OCHA/SMC data as
    external support for P2.
-4. **Draft** (next): Ahmed writes the sections in `docs/paper/main.tex` following the outline, then arXiv (first submission: may need an endorsement; likely category cs.CY or stat.AP).
+4. **Draft v1 exists** (`docs/paper/draft-v1.pdf`). Next: Ahmed reviews and rewrites it, mentor reads it, then arXiv (first submission: may need an endorsement; likely category cs.CY or stat.AP).
 5. Rename the site and READMEs to the new title.
 
 ## 8. Files
