@@ -33,7 +33,7 @@
 | Patterns on **weekly** data | **Done 2026-12-19** (see §4a) | `python3 -I gaza_map/patterns.py --weekly` |
 | Video (60–90 s, scabies → impetigo) | **Not done** | — |
 | Paper outline | **Done 2026-12-19** | `docs/paper/outline.md` |
-| Paper draft (4 pages) | **Draft v1 done 2026-12-19**, drafted by Claude at Ahmed's request; Ahmed to review and rewrite in his own words, then fill the TODOs (affiliation, co-author, reference URLs, AI-use statement) | `docs/paper/main.tex`, `docs/paper/draft-v1.pdf` |
+| Paper draft (4 pages + appendices) | **Draft v2 done 2026-12-19**: rebuilt around the map (system section, key-facts table, screenshot) with appendices for all 17 syndromes, coverage, under-5 AWD, HeRAMS services and medicine stock. Every outside source opened and checked in Chrome (`docs/paper/verification-log.md`). Drafted by Claude at Ahmed's request; Ahmed to review and rewrite, then fill the TODOs (affiliation, co-author, repo public, AI-use statement) | `docs/paper/main.tex`, `docs/paper/draft-v2.pdf` |
 | Rename site / README | Not done | `gaza_map/site/index.html`, READMEs |
 
 **Dates.** Ahmed first promised: video 10 Dec, outline 14 Dec, draft 24 Dec. These were missed. On
@@ -101,7 +101,7 @@ present r = 0.95/0.96 alone as evidence.
    coverage, reporting sites) · Methods (pooled rates, late-added diseases, low-site weeks, lag correlation) ·
    Results (P2, P1, P3, P4 with one figure each) · Limitations · Conclusion. Cite the OCHA/SMC data as
    external support for P2.
-4. **Draft v1 exists** (`docs/paper/draft-v1.pdf`). Next: Ahmed reviews and rewrites it, mentor reads it, then arXiv (first submission: may need an endorsement; likely category cs.CY or stat.AP).
+4. **Draft v2 exists** (`docs/paper/draft-v2.pdf`; v1 kept for comparison). Source check found one error: the 16% stock figure from WHO Sitrep 61 is a West Bank figure; it was removed from the site and tests. The Health Cluster (Nov 2025) and PCBS (WHD 2026) figures could not be found online, so the paper leaves them out. Next: Ahmed reviews and rewrites it, mentor reads it, then arXiv (first submission: may need an endorsement; likely category cs.CY or stat.AP).
 5. Rename the site and READMEs to the new title.
 
 ## 8. Files

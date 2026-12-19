@@ -1,7 +1,8 @@
-% DRAFT v1 (2026-12-19): text drafted by Claude from docs/paper/outline.md for Ahmed to review and
-% rewrite. Every number comes from gaza_map/patterns.py (monthly and --weekly), gaza_map/trends.py
-% or data/clean/ewars_quality_report.txt, data to epi week 45 of 2026.
-% Figures: python3 -I scripts/paper/figures.py
+% DRAFT v2 (2026-12-19): text drafted by Claude for Ahmed to review and rewrite.
+% Internal numbers: gaza_map/patterns.py (monthly and --weekly), scripts/paper/numbers.py,
+% data/clean/ewars_quality_report.txt; data to epi week 45 of 2026.
+% Outside sources: each one was opened and checked on 2026-12-19, see verification-log.md.
+% Figures: python3 -I scripts/paper/figures.py (fig0 is a crop of gaza_map/site/screenshots/location-en.png)
 % Build: cd docs/paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
 \documentclass[10pt,twocolumn]{article}
 \usepackage[margin=0.75in]{geometry}
@@ -9,6 +10,8 @@
 \usepackage{lmodern}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
@@ -17,7 +20,7 @@
 % Visible reminders while drafting; delete before submitting.
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
-\title{Healthcare Trends in a Crisis-Hit Area:\\A Data-Driven Study of the Gaza Strip, 2024--2026}
+\title{Healthcare Trends in a Crisis-Hit Area:\\An Open Disease Map and Data Study of the Gaza Strip, 2024--2026}
 \author{Ahmed M. M. Abu Sabha\\
   \small Islamic University of Gaza \todo{confirm affiliation line and add mentor if co-author}}
 \date{}
@@ -26,63 +29,104 @@
 \maketitle
 
 \begin{abstract}
-Syndromic surveillance data from the Gaza Strip are public, but they are hard to read: the number
-of facilities that report changed about six-fold between 2024 and 2026, and the share of patients seen in each
-area changed sharply. We analyse the weekly WHO/Ministry of Health EWARS dashboard (17 syndromes, five
-governorates, January 2024 to November 2026, 23.6 million consultations) and ask which patterns
-survive simple checks for these problems. In 2024, weeks with fewer reporting sites had higher
-rates (ARI $r=-0.54$, $n=51$ weeks), so early rates are not comparable with later ones. Each
-governorate's share of consultations shifted sharply in late 2025, from 35--39\% to 2\% for Gaza
-governorate. Impetigo rates followed scabies and lice rates by about 12 weeks in 2026 ($r=0.95$ on
-weekly levels), but on week-to-week changes the correlation falls to 0.23--0.50, and one season of
-data is too short to test the lag formally. We report it as a pattern and a prediction for the next
-season, and argue that crisis dashboards should publish site counts with every rate.
+Disease surveillance data from the Gaza Strip are public but hard to read: the number of reporting
+facilities grew about six-fold between 2024 and 2026, and the share of patients seen in each area
+changed sharply. We built the Gaza Disease and Care Map, an open bilingual (Arabic/English) website
+that turns the weekly WHO/Ministry of Health EWARS dashboard (17 syndromes, five governorates,
+January 2024 to November 2026, 23.6 million consultations) into comparable rates, and places them
+next to service-readiness and medicine-stock figures from named sources. Every figure on the site is
+computed from the published data when the page loads, and every outside number was checked against
+its source. We then ask which patterns survive checks for changing coverage. In 2024, weeks with
+fewer reporting sites had higher rates (ARI $r=-0.54$, $n=51$ weeks), so 2024 is not comparable
+with later years. Gaza governorate's share of consultations fell from 35--39\% to 2\% in late 2025
+and recovered by the end of the year. Impetigo followed scabies and lice by about 12 weeks in 2026
+($r=0.95$ on weekly rates), but only $r=0.23$--$0.50$ on week-to-week changes, so we report it as a
+prediction for the next season. We argue that crisis dashboards should publish site counts with
+every rate.
 \end{abstract}
 
 \section{Introduction}
 
 Infectious disease surveillance matters most where living conditions make outbreaks likely. In the
-Gaza Strip, many people live in crowded displacement sites with poor water and sanitation. In one
-week of April 2026, skin infections or rashes were reported in 1,322 of 1,644 monitored displacement
-sites (81\%), and sewage in 61\% of sites \cite{ocha2026apr}.
+Gaza Strip, many people live in crowded displacement sites. In one week of April 2026, 1,322 of
+1,644 assessed displacement sites (81\%) reported skin infections or rashes, and 61\% reported
+sewage in surrounding streets \cite{ocha2026apr}.
 
 The main routine source of disease data is the Early Warning, Alert and Response System (EWARS),
-which WHO and the Palestinian Ministry of Health publish as an open dashboard \cite{ewars}. It
-gives weekly counts of suspected cases for 17 syndromes in each governorate, together with the
-number of consultations. Reading these numbers at face value is risky. The number of facilities
-that report each week grew from a median of 32.5 in 2024 to 201 in 2026, and the facilities that
-report are not a random sample. When people move, the case mix of each governorate moves with them.
-A rate can therefore change because the denominator changed, not because the disease did.
+which WHO and the Palestinian Ministry of Health publish as an open dashboard \cite{ewars}. Reading
+it at face value is risky. The median number of facilities reporting each week grew from 32.5 in
+2024 to 201 in 2026, and reporting facilities are not a random sample. A rate can change because the
+denominator changed, not because the disease did.
 
-This paper asks a simple question: which patterns in the EWARS data remain after accounting for
-these problems? We make three contributions. First, we measure how strongly changing coverage
-biased the 2024 rates. Second, we show how care-seeking shifted between governorates in late 2025.
-Third, we test an apparent lag between scabies/lice and impetigo with checks that remove shared
-trends, and show how much of a strong-looking correlation is left. All code is public.
+Earlier work describes the health system and infection risks during the war
+\cite{aljadba2025,boussaa2025}, models acute watery diarrhoea (AWD) from UNRWA clinic data
+\cite{ramadan2026}, and measures skin disease in clinic samples: impetigo in 87\% and scabies in
+37\% of 409 children seen in 2024 \cite{hassan2026}, and scabies as the leading diagnosis in a
+registry of 12,638 teledermatology visits \cite{abuseir2026}. We add a whole-Strip, weekly view
+built from the public surveillance data.
 
-\section{Data}
+We make two contributions. First, a public tool: an open map that makes the EWARS data comparable
+across governorates and years, states its limits, and keeps a source and caveat with every outside
+figure. Second, an analysis of which patterns in these data survive checks for changing coverage
+and shared trends. All code is public.
 
-We extracted the weekly EWARS series by governorate (Gaza, North Gaza, Deir al-Balah, Khan Yunis,
-Rafah) from epidemiological week 1 of 2024 to week 45 of 2026: 148 weeks and 23.6 million
-consultations (2.1 million in 2024, 9.5 million in 2025 and 12.1 million in the first 45 weeks of
-2026). The dashboard reports suspected cases, not laboratory-confirmed ones, from participating
-facilities only, with a one-week reporting delay \cite{ewars}.
+\section{Data and the map}
 
-Our unit is suspected cases per 1,000 consultations. This is a proxy for the share of clinic visits
-with a given syndrome, not an incidence rate: we do not know the population that each facility
-serves. Coverage was incomplete in 2024 (for example, North Gaza reported in 25 of 52 weeks and
-Gaza governorate in 34) and complete for every governorate in 2026. Fourteen weeks, all in 2024,
-had fewer than 20 reporting sites.
+\textbf{Surveillance data.} We extracted the weekly EWARS series for the five governorates (Gaza,
+North Gaza, Deir al-Balah, Khan Yunis, Rafah) from epidemiological week 1 of 2024 to week 45 of
+2026: 148 weeks and 23.6 million consultations (2.1 million in 2024, 9.5 million in 2025, 12.1
+million in 2026). The data were pulled on 19 November 2026. The dashboard reports suspected cases
+from participating facilities with a one-week delay, and revises past weeks \cite{ewars}: when we
+checked it again on 19 December 2026, the 2024 total matched ours exactly and the 2025 total
+differed by 0.04\%. Coverage was incomplete in 2024 (North Gaza reported in 25 of 52 weeks) and
+complete in 2026 (Appendix~\ref{app:diseases}). Fourteen weeks, all in 2024, had fewer than 20
+reporting sites. Scabies/lice, impetigo and chickenpox were added to the dashboard in 2025, so we
+compare them only within 2026. Cleaning parsed two week-label formats, mapped metric names to a
+disease and age group, and kept one consultation total per governorate-week after checking that
+the copies agree. No values were imputed.
 
-Cleaning was limited to making the export consistent. Week labels came in two formats and were
-parsed into year and week; metric names were mapped to a disease and an age group; and the total
-consultations, repeated on every disease card, were collapsed to one value per governorate-week
-after checking that the copies agree. No values were imputed. Scabies/lice (``ectoparasitic''),
-impetigo and chickenpox were added to the dashboard during 2025 (first cases in weeks 23, 23 and
-35), so we use them only from those weeks, and compare them across years only within 2026.
+\textbf{Other sources.} Service readiness comes from WHO's HeRAMS assessment of June 2025, which
+WHO marks as not final \cite{herams2025}. Medicine-stock figures come from WHO situation reports
+and OCHA, which quote the Ministry of Health \cite{whositrep66,whositrep68,whositrep72,ocha2026nov}.
 
-As external support we use the Site Management Cluster alert system reported by OCHA
-\cite{ocha2026apr}. It counts displacement sites, not patients, so it is independent of EWARS.
+\textbf{The map.} A Python pipeline cleans the export, loads it into SQLite and writes one JSON file
+for a static website (Fig.~\ref{fig:map}). The site has four views: key facts, by disease, by
+location, and by medicine class. Its unit is suspected cases per 1,000 consultations; this is a
+share of clinic visits, not an incidence rate, because we do not know the population each facility
+serves. Rates for the Strip sum cases and consultations first and divide once. Each year uses the
+same epidemiological weeks (1--45), so the current year is compared on equal terms. Months with
+fewer than 20 reporting sites are shaded as not comparable, and 2024 columns carry a warning. Every
+view has a ``how was this calculated'' note, a CSV download and a shareable link. The key facts
+(Table~\ref{tab:facts}) are computed from the site's data when the page loads. The medicine view
+names only medicine classes from WHO or CDC guidance, never a drug or dose. A test suite of 85
+checks compares totals with the dashboard and with the HeRAMS PDF and fails the build if a number
+drifts. Appendices~\ref{app:diseases}--\ref{app:supply} list the site's full results.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig0_map_location}
+  \caption{The Gaza Disease and Care Map, ``by location'' view: all-disease rate by governorate for
+  2026 (weeks 1--45) and every syndrome for Khan Yunis by year. 2024 is marked as not comparable.}
+  \label{fig:map}
+\end{figure}
+
+\begin{table}[t]
+  \centering\small
+  \caption{The six key facts on the map, 2026 (weeks 1--45) unless stated.}
+  \label{tab:facts}
+  \begin{tabularx}{\columnwidth}{@{}Xr@{}}
+    \toprule
+    Fact & Value \\
+    \midrule
+    ARI, the most reported condition (per 1,000; 1,341,805 cases) & 111.3 \\
+    Scabies/lice, impetigo and chickenpox together, vs AWD (per 1,000) & 52.2 vs 38.4 \\
+    Highest AWD governorate: Khan Yunis (lowest: Deir al-Balah 30.5) & 49.3 \\
+    Health service units at least partially functioning, of those HeRAMS evaluated (June 2025) & 44 of 127 \\
+    Essential medicines at zero stock, range over four sources, Oct 2025--Oct 2026 & 42--55\% \\
+    Mean reporting delay, 2024 $\to$ 2026 (days); completeness 70\% $\to$ 96\% & 24.1 $\to$ 6.1 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \section{Methods}
 
@@ -96,32 +140,25 @@ As external support we use the Site Management Cluster alert system reported by 
   \label{fig:lag}
 \end{figure*}
 
-
-\textbf{Pooled rates.} To get a rate for the whole Strip we sum cases and consultations across
-governorates first and divide once, rather than averaging governorate rates, which would give a
-small governorate the same weight as a large one. Consultations are counted once per
-governorate-week, and a week with no consultations is treated as missing, not as zero.
-
 \textbf{Coverage check.} For 2024 we compute the Pearson correlation $r$ between the number of
-reporting sites and the weekly rate of acute respiratory infection (ARI) and acute watery
-diarrhoea (AWD). If coverage did not matter, $r$ would be near zero.
+reporting sites and the weekly rate of acute respiratory infection (ARI) and AWD. If coverage did
+not matter, $r$ would be near zero.
 
-\textbf{Consultation share.} For each week we compute each governorate's share of all
-consultations in the Strip. This shows where people sought care, independent of any disease.
+\textbf{Consultation share.} For each week we compute each governorate's share of all consultations
+in the Strip. This shows where people sought care, independent of any disease.
 
-\textbf{Seasonal repeat.} We correlate the 2025 and 2026 weekly rate curves on the same
-epidemiological weeks (1--45). With only two comparable years we describe a repeat, not a cycle.
+\textbf{Seasonal repeat.} We correlate the 2025 and 2026 weekly rate curves on weeks 1--45. With two
+comparable years we describe a repeat, not a cycle.
 
 \textbf{Lag analysis.} For 2026 we compute $r$ between the scabies/lice rate at week $t$ and the
 impetigo rate at week $t+k$ for $k=0,\dots,20$. Two series that both rise and fall slowly will
-correlate strongly at some lag even when they are unrelated \cite{yule1926}, and successive weeks
-are not independent, so the nominal $n$ overstates the evidence. We therefore repeat the analysis on
-first differences (the change from one week to the next), which removes slow shared trends. We also
-tried a circular-shift test: rotate the impetigo series and count how often the best-lag $r$ is at
-least as high as the observed one. A rotation is a fair comparison only if no lag in the search
-window brings the series back to its original alignment. With 45 weeks and $k\le20$, only four
-rotations qualify, so the smallest possible $p$ is 0.2. The test cannot be informative here, and we
-report that rather than a $p$-value.
+correlate strongly at some lag even when they are unrelated \cite{yule1926}, and successive weeks are
+not independent. We therefore repeat the analysis on first differences (the change from one week to
+the next), which removes slow shared trends. We also tried a circular-shift test, which rotates the
+impetigo series and asks how often the best-lag $r$ is as high as the observed one. A rotation is a
+fair comparison only if no lag in the search window brings the series back to its original
+alignment. With 45 weeks and $k\le20$, only four rotations qualify, so the smallest possible $p$ is
+0.2. The test cannot be informative here, and we report that rather than a $p$-value.
 
 \section{Results}
 
@@ -129,12 +166,10 @@ report that rather than a $p$-value.
 
 In 2024 the rate fell as coverage grew (Fig.~\ref{fig:sites}). The weekly correlation between the
 number of reporting sites and the rate was $r=-0.54$ for ARI and $r=-0.63$ for AWD ($n=51$ weeks;
-monthly means give $-0.65$ and $-0.73$, $n=12$). In the first weeks of 2024, when fewer than ten
-sites reported, the ARI rate exceeded 600 per 1,000 consultations; by the end of the year, with
-more than 100 sites, it was below 200. The small early network was not representative of the later
-one, so its case mix differed. As a result, 2024 rates cannot be compared with
-2025--2026 rates, and we restrict all other comparisons to 2025 and 2026, when no week had fewer
-than 20 sites.
+monthly means give $-0.65$ and $-0.73$, $n=12$). When fewer than ten sites reported, early in 2024,
+the ARI rate exceeded 600 per 1,000 consultations; with more than 100 sites at the end of the year it
+was below 200. The small early network had a different case mix from the later one, so 2024 rates
+are not compared with later years anywhere on the map or in this paper.
 
 \begin{figure}[t]
   \centering
@@ -146,14 +181,16 @@ than 20 sites.
 
 \subsection{Care-seeking shifted between governorates}
 
-The distribution of consultations changed sharply in the second half of 2025
-(Fig.~\ref{fig:share}). Gaza governorate accounted for 35--39\% of all consultations in weeks
-27--35 of 2025, then 9\% in week 38 and 2\% in weeks 40--41, before recovering to 26--27\% by
-weeks 50--52. Over the same weeks, Deir al-Balah and Khan Yunis together rose from about 62\% to
-about 97\%. We have no dated source that explains these shifts, so we leave their cause open. The practical point is that
-a governorate's rate in these weeks describes a changing set of patients and facilities. In Rafah,
-for example, the ARI rate was 1--6 per 1,000 from April to September 2025 and 162 in October, a jump
-that more likely reflects a change in reporting facilities than in disease.
+Gaza governorate accounted for 35--39\% of all consultations in weeks 27--35 of 2025, then 9\% in
+week 38 and 2\% in weeks 40--41, before recovering to 26--27\% by weeks 50--52
+(Fig.~\ref{fig:share}). Over the same weeks, Deir al-Balah and Khan Yunis together rose from about
+62\% to about 97\%. The timing matches an independent source: a teledermatology registry recorded
+its lowest month of visits in September 2025, which its authors link to evacuation orders for North
+Gaza and southward displacement, and a peak after the ceasefire of 10 October 2025
+\cite{abuseir2026}. Our data cannot show the cause, but the practical point is clear: in these weeks
+a governorate's rate describes a changing set of patients and facilities. In Rafah, the ARI rate
+was 1--6 per 1,000 from April to September 2025 and 162 in October, a jump that more likely reflects
+a change in reporting facilities than in disease.
 
 \begin{figure}[t]
   \centering
@@ -163,68 +200,200 @@ that more likely reflects a change in reporting facilities than in disease.
   \label{fig:share}
 \end{figure}
 
-\subsection{Impetigo follows scabies and lice by two to three months}
+\subsection{Impetigo follows scabies and lice}
 
 In 2026 scabies/lice were the most common newly tracked syndrome (365,962 suspected cases). The
 weekly rate rose from about 18 per 1,000 in January to a peak of 45.6 in week 20 (May); impetigo
-stayed near 10 until week 22 and then rose to 25.6 in week 34 (August)
-(Fig.~\ref{fig:lag}a). Scabies causes intense itching, and scratching can lead to secondary
-bacterial infection such as impetigo \cite{whoscabies}, so a delay between the two is plausible.
+stayed near 10 until week 22 and then rose to 25.6 in week 34 (August) (Fig.~\ref{fig:lag}a).
+Scratching and the mite's effects can lead to bacterial skin infection such as impetigo
+\cite{whoscabies}, and clinic studies in Gaza find the two together \cite{hassan2026}, so a delay is
+plausible. WHO also notes that scabies symptoms usually begin 4--6 weeks after infestation
+\cite{whoscabies}, so the timing of reports need not match the timing of infection.
 
-On rate levels, the correlation between scabies/lice at week $t$ and impetigo at week $t+k$ peaks
-at $k=12$ weeks with $r=0.95$ ($n=33$), compared with $r=-0.26$ at $k=0$ (Fig.~\ref{fig:lag}b).
-Monthly data give the same answer ($r=0.96$ at three months, $n=8$), and four of five governorates
-show their best lag at two to three months ($r=0.92$--$0.94$). Rafah is the exception ($r=0.10$):
-its impetigo rate stays at 60--87 per 1,000 regardless of scabies, from only about 10,000
-consultations a month, which suggests that a few facilities drive it.
+On rate levels, the correlation between scabies/lice at week $t$ and impetigo at week $t+k$ peaks at
+$k=12$ weeks with $r=0.95$ ($n=33$), compared with $r=-0.26$ at $k=0$ (Fig.~\ref{fig:lag}b). Monthly
+data agree ($r=0.96$ at three months, $n=8$), and four of five governorates show their best lag at
+two to three months ($r=0.92$--$0.94$). Rafah is the exception ($r=0.10$): its impetigo rate stays at
+60--87 per 1,000 regardless of scabies, from only about 10,000 consultations a month.
 
-The checks weaken this result considerably. On week-to-week changes, the correlation is near zero
-at $k=0$ ($r=0.03$) and positive at $k=7$--$14$ weeks ($r=0.23$--$0.50$, highest at $k=11$), then
-noisy. The lag is therefore consistent across levels, changes, monthly data and governorates, but
-its strength on changes is modest, and the circular-shift test cannot be informative with one
-season of data. We conclude that the data are consistent with impetigo following scabies/lice by
-about three months, but do not establish it. This gives a testable prediction: if the relation is
-real, the impetigo peak in the next scabies season should come about 12 weeks after the scabies peak.
-
+The checks weaken this result. On week-to-week changes the correlation is near zero at $k=0$
+($r=0.03$) and positive at $k=7$--$14$ weeks ($r=0.23$--$0.50$, highest at $k=11$), then noisy. The
+lag is consistent across levels, changes, months and governorates, but modest once trends are
+removed, and one season is too short to test it formally. The data are consistent with impetigo
+following scabies/lice by about three months but do not establish it. This gives a testable
+prediction: if the relation is real, the next impetigo peak should come about 12 weeks after the
+next scabies peak.
 
 \subsection{Seasonal patterns repeat, partly}
 
 ARI was higher in winter and AWD in summer in both 2025 and 2026. The weekly 2025 and 2026 curves
-are correlated with $r=0.79$ for ARI and $r=0.50$ for AWD ($n=45$ weeks; monthly $0.87$ and
-$0.60$). The highest monthly ARI rate since 2025 was in January 2026 (176.7 per 1,000). AWD
-behaved less regularly: its highest month in 2025 was November (72.0), not summer, and we found no
-explanation for this. With two comparable years we can say the pattern repeated, not that it is a
-cycle.
+correlate with $r=0.79$ for ARI and $r=0.50$ for AWD ($n=45$ weeks; monthly $0.87$ and $0.60$). The
+highest monthly ARI rate since 2025 was January 2026 (176.7 per 1,000). AWD was less regular: its
+highest month in 2025 was November (72.0), not summer, and we found no explanation for this.
 
 \section{Limitations}
 
 The rate is a proxy based on clinic visits, not incidence, and cases are suspected, not confirmed.
-Only participating facilities report, and their number and mix changed over time. Governorate is
-the finest geographic level, which hides differences between camps and neighbourhoods. There are
-only two comparable years for seasonal patterns and one season for the scabies--impetigo lag. All
-results are correlations, and the lag result is modest once trends are removed. We used no
-individual-level data, so we cannot follow patients from one condition to another.
+Only participating facilities report, and their number and mix changed over time. Governorate is the
+finest level, which hides differences between camps and neighbourhoods. There are two comparable
+years for seasons and one season for the lag. All results are correlations. HeRAMS covers only
+facilities that report to it and is not final; medicine-stock figures come from different sources
+that use different wording and disagree for similar dates, so the map shows each one with its source
+instead of a single line.
 
 \section{Conclusion}
 
 Public crisis surveillance data can show real patterns, but only after the reader checks what the
-denominator is doing. In Gaza, coverage changes biased early rates, and care-seeking shifted sharply
-between governorates. A lag between scabies/lice and impetigo looks very strong on raw rates and is much
-weaker after removing trends; it should be treated as a prediction to test in the next season. We
-recommend that surveillance dashboards publish the number of reporting sites with every rate, and
-that lagged correlations be checked on detrended data before they are reported.
+denominator is doing. An open map that states its limits and computes every figure from the
+published data makes those checks visible to non-specialists. In Gaza, coverage changes biased early
+rates, care-seeking shifted sharply between governorates in late 2025, and a lag between scabies/lice
+and impetigo is strong on raw rates but much weaker after removing trends. We recommend that
+surveillance dashboards publish the number of reporting sites with every rate, and that lagged
+correlations be checked on detrended data before they are reported.
 
 \section*{Data and code availability}
-Code, cleaned aggregate tables and the interactive map are available at
-\url{https://github.com/ahmedmsabha/medrelay} and \url{https://ahmedmsabha.github.io/medrelay/}.
-The raw EWARS export is not redistributed; it can be obtained from the public dashboard
-\cite{ewars}. \todo{confirm the repository is public before submitting}
+Code, cleaned aggregate tables and the map: \url{https://github.com/ahmedmsabha/medrelay} and
+\url{https://ahmedmsabha.github.io/medrelay/}. The raw EWARS export is not redistributed; it is
+available from the public dashboard \cite{ewars}. A log of how each outside source was checked is in
+\texttt{docs/paper/verification-log.md}. \todo{confirm the repository is public before submitting}
 
 \section*{Use of AI tools}
-Claude (Anthropic) assisted with the analysis code, the figures and a first draft of the text. The
-author checked every number against the code output, revised the text and is responsible for the
-conclusions. \todo{edit this to match what you actually did after revising the draft}
+Claude (Anthropic) assisted with the analysis code, the figures, checking sources and a first draft
+of the text. The author checked every number against the code output, revised the text and is
+responsible for the conclusions. \todo{edit this to match what you actually did after revising the draft}
 
 \bibliographystyle{plain}
 \bibliography{refs}
+
+\appendix
+\onecolumn
+
+\section{All 17 syndromes}
+\label{app:diseases}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Suspected cases per 1,000 consultations, Gaza Strip, epidemiological weeks 1--45 of each
+  year. 2024 is not comparable with later years (far fewer reporting sites, Section 4.1). $^*$Added
+  to the dashboard in 2025 (first cases in week 23, or week 35 for chickenpox); 2025 values are
+  partial and not comparable.}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Syndrome & 2024 & 2025 & 2026 & Cases, 2026 \\
+    \midrule
+    Acute respiratory infection (ARI) & 242.26 & 112.49 & 111.33 & 1,341,805 \\
+    Acute watery diarrhoea (AWD) & 118.81 & 51.10 & 38.41 & 462,862 \\
+    Ectoparasitic infestations (scabies and lice)$^*$ & -- & 0.03 & 30.37 & 365,962 \\
+    Impetigo$^*$ & -- & 0.05 & 15.66 & 188,713 \\
+    Chickenpox$^*$ & -- & 0.23 & 6.22 & 74,930 \\
+    Acute jaundice syndrome & 9.38 & 0.42 & 0.30 & 3,623 \\
+    Bloody diarrhoea & 1.25 & 0.45 & 0.13 & 1,540 \\
+    Probable viral meningitis & 0.00 & 0.19 & 0.10 & 1,242 \\
+    Suspected mumps & 0.10 & 0.06 & 0.08 & 954 \\
+    Unusual events & 0.00 & 0.00 & 0.05 & 626 \\
+    Probable bacterial meningitis & 0.00 & 0.03 & 0.03 & 362 \\
+    Suspected tuberculosis & 0.00 & 0.00 & 0.01 & 84 \\
+    Acute flaccid paralysis & 0.01 & 0.01 & 0.00 & 32 \\
+    Suspected measles & 0.00 & 0.00 & 0.00 & 16 \\
+    Cholera, diphtheria, tetanus & 0.00 & 0.00 & 0.00 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Left: weeks reported out of weeks expected. Right: share of AWD cases in children under
+  five (\%), all weeks of each year. Differences also reflect which facilities report.}
+  \begin{tabular}{@{}lccc@{\hspace{2.5em}}ccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{Weeks reported} & \multicolumn{3}{c}{AWD under five (\%)} \\
+    Governorate & 2024 & 2025 & 2026 & 2024 & 2025 & 2026 \\
+    \midrule
+    Gaza & 34/52 & 52/52 & 45/45 & 58.8 & 53.1 & 51.3 \\
+    North Gaza & 25/52 & 38/52 & 45/45 & 46.3 & 56.4 & 45.8 \\
+    Deir al-Balah & 50/52 & 52/52 & 45/45 & 47.9 & 49.3 & 47.3 \\
+    Khan Yunis & 46/52 & 52/52 & 45/45 & 49.5 & 40.3 & 39.8 \\
+    Rafah & 38/52 & 52/52 & 45/45 & 64.4 & 62.0 & 32.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Service readiness for chronic disease and mental health}
+\label{app:herams}
+
+\begin{table}[H]
+  \centering\small
+  \caption{HeRAMS, June 2025 \cite{herams2025}. WHO states the analysis is not final; it covers only
+  facilities that report to HeRAMS. Top: health service delivery units (HSDUs) at least partially
+  functioning, and the ``NCD and mental health'' domain (\% of units). Rafah has no domain page.
+  Bottom: services across the Strip (\% of units where the service is expected). Some services
+  have very few expected units, so one unit moves the percentages a lot.}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    & HSDUs functioning & Available & Partial & Not available & Not normally provided \\
+    \midrule
+    Gaza Strip & 44 of 127 & 10 & 18 & 8 & 64 \\
+    Gaza & 18 of 39 & 6 & 18 & 10 & 65 \\
+    North Gaza & 1 of 21 & 0 & 35 & 10 & 55 \\
+    Deir al-Balah & 17 of 27 & 18 & 14 & 4 & 64 \\
+    Khan Yunis & 8 of 25 & 4 & 22 & 9 & 65 \\
+    Rafah & 0 of 15 & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1em}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Service & Available & Partial & Not available & Units expected \\
+    \midrule
+    Hypertension (early detection, management, counselling) & 42 & 52 & 6 & 33 \\
+    Diabetes (early detection, management, foot care, counselling) & 39 & 55 & 6 & 33 \\
+    Asthma and COPD & 39 & 54 & 7 & 28 \\
+    Noncommunicable diseases clinic & 36 & 41 & 23 & 22 \\
+    Promote self-care & 32 & 48 & 20 & 25 \\
+    Psychological first aid & 57 & 33 & 10 & 21 \\
+    Management of mental disorders & 21 & 58 & 21 & 19 \\
+    Inpatient care for mental disorders & 0 & 86 & 14 & 7 \\
+    Inpatient acute rehabilitation & 23 & 62 & 15 & 13 \\
+    Outpatient rehabilitation & 16 & 68 & 16 & 19 \\
+    Prosthetics and orthotics & 12 & 38 & 50 & 8 \\
+    Oral health and dental care & 17 & 58 & 25 & 24 \\
+    Primary cancer screening (non-instrumental) & 31 & 31 & 38 & 13 \\
+    Cancer diagnostics & 0 & 58 & 42 & 12 \\
+    Mammography & 0 & 27 & 73 & 11 \\
+    Colonoscopy & 23 & 38 & 38 & 13 \\
+    Cancer treatment & 0 & 75 & 25 & 4 \\
+    Chemotherapy & 33 & 0 & 67 & 3 \\
+    Radiological treatment & 0 & 0 & 100 & 2 \\
+    Haematological and onco-haematological care & 0 & 100 & 0 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Medicine stock and service points}
+\label{app:supply}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Share of essential medicines reported at zero stock, as quoted from the Ministry of Health
+  by WHO and OCHA. The wording is kept as each source gives it; ``zero stock'' and ``out of stock''
+  are not defined and may not be the same measure, so the figures are not joined into a trend. The
+  map also lists two figures we could not find online (Health Cluster, November 2025: 55\%; PCBS,
+  March 2026: 51\%); they are left out here.}
+  \begin{tabularx}{\textwidth}{@{}llrX@{}}
+    \toprule
+    Period & Source & Share & Notes from the same source \\
+    \midrule
+    October 2025 & WHO Sitrep 66, p.\,4 \cite{whositrep66} & 55\% & Medical supplies at zero stock: 66\%; 343 of 622 essential medicines had under one month of supply \\
+    February--March 2026 & WHO Sitrep 68, p.\,3 \cite{whositrep68} & 44\% & Consumables 46\%, laboratory reagents 84\% \\
+    July--August 2026 & WHO Sitrep 72, p.\,3 \cite{whositrep72} & 47\% & Worded ``out of stock'' \\
+    October 2026 & OCHA, 13 Nov 2026 \cite{ocha2026nov} & 42\% & Key-figure box says ``essential medicines'', body text ``all medicines''; essential chemotherapy medicines 55\%, open-heart surgery and catheterization supplies 73\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+A separate measure, from OCHA for 12--18 October 2026: 47\% of all health service points were
+partially or fully functioning across the Strip \cite{ocha2026oct}. It gives no count, and it is not
+the same unit as HeRAMS service delivery units, so it is not compared with Table~\ref{tab:facts}.
+
 \end{document}
